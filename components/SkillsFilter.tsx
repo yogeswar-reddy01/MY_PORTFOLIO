@@ -38,14 +38,14 @@ export function SkillsFilter() {
       <p className="sr-only" aria-live="polite">{visibleSkills.length} skills shown</p>
       <motion.ul layout className="flex flex-wrap gap-2" aria-label="Skills">
         <AnimatePresence initial={false} mode="popLayout">
-          {visibleSkills.map(({ category, name }) => (
+          {visibleSkills.map(({ category, name }, index) => (
             <motion.li
               layout
               key={`${category}-${name}`}
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-              transition={{ duration: reduceMotion ? 0 : 0.18 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.94 }}
+              transition={{ duration: reduceMotion ? 0 : 0.28, delay: reduceMotion ? 0 : index * 0.035, ease: [0.22, 1, 0.36, 1] }}
               className="skill-pill"
             >
               {name}

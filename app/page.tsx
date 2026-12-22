@@ -33,7 +33,7 @@ export default function Page() {
                     {ragBaseline.metrics.map(([label, value]) => (
                       <tr key={label} className="border-t border-line">
                         <th scope="row" className="py-2 text-left font-normal text-mut">{label}</th>
-                        <td className="w-1/3"><div className="h-1 bg-acc" style={{ width: `${value * 100}%` }} /></td>
+                        <td className="w-1/3"><div className="rag-progress-track h-1"><div className="rag-progress-bar h-full bg-acc" style={{ width: `${value * 100}%` }} /></div></td>
                         <td className="pl-3 text-right font-mono">{value.toFixed(2)}</td>
                       </tr>
                     ))}

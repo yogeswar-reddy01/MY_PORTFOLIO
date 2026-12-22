@@ -30,12 +30,20 @@ export function CountUp({ value }: { value: string }) {
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const reduceMotion = useReducedMotion();
   return (
-    <div className={`card ${className}`} onPointerMove={(e) => {
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={reduceMotion ? undefined : { y: -5 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.995 }}
+      className={`card ${className}`}
+      onPointerMove={(e) => {
       if (reduceMotion || e.pointerType === "touch" || !window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
       const r = e.currentTarget.getBoundingClientRect();
       e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
       e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
-    }}>{children}</div>
+    }}>{children}</motion.div>
   );
 }
 

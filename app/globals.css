@@ -182,6 +182,21 @@ section {
   pointer-events: none;
 }
 
+.hero-surface::after {
+  position: absolute;
+  z-index: 0;
+  width: 260px;
+  height: 260px;
+  right: -110px;
+  bottom: -150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc) 22%, transparent), transparent 68%);
+  content: "";
+  filter: blur(4px);
+  pointer-events: none;
+  animation: hero-orb-drift 9s ease-in-out infinite alternate;
+}
+
 .hero-surface > :not(.hero-cursor-glow) {
   position: relative;
   z-index: 1;
@@ -205,6 +220,16 @@ section {
   perspective: 1100px;
 }
 
+.hero-headline {
+  text-wrap: balance;
+  background: linear-gradient(120deg, var(--fg) 35%, color-mix(in srgb, var(--acc) 82%, var(--fg)) 58%, var(--fg) 82%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: headline-shimmer 7s ease-in-out infinite;
+}
+
 .portrait-parallax {
   position: relative;
   width: 100%;
@@ -222,6 +247,30 @@ section {
   box-shadow: 0 24px 80px color-mix(in srgb, #000 22%, transparent), inset 0 1px color-mix(in srgb, #fff 10%, transparent);
   transform-style: preserve-3d;
   backdrop-filter: blur(14px);
+}
+
+.portrait-parallax::before,
+.portrait-parallax::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.portrait-parallax::before {
+  inset: -1.25rem;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  animation: orbit-spin 14s linear infinite;
+}
+
+.portrait-parallax::after {
+  inset: -0.55rem;
+  border-left-color: transparent;
+  border-top-color: transparent;
+  animation: orbit-spin 10s linear infinite reverse;
 }
 
 .portrait-image {
@@ -291,6 +340,22 @@ section {
   box-shadow: 0 0 10px color-mix(in srgb, #16a34a 50%, transparent);
 }
 
+.nav-link::after {
+  position: absolute;
+  right: 50%;
+  bottom: -0.75rem;
+  left: 50%;
+  height: 1px;
+  background: var(--acc);
+  content: "";
+  transition: right 0.22s ease, left 0.22s ease;
+}
+
+.nav-link:hover::after {
+  right: 0;
+  left: 0;
+}
+
 .nav-link {
   position: relative;
   padding-block: 0.45rem;
@@ -324,6 +389,53 @@ section {
   color: var(--fg);
 }
 
+main section > h2 {
+  position: relative;
+  width: fit-content;
+}
+
+main section > h2::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.55rem;
+  left: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--acc), transparent);
+  content: "";
+  transform-origin: left;
+  animation: heading-line-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rag-progress-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 75%, transparent);
+}
+
+.rag-progress-bar {
+  border-radius: inherit;
+  transform-origin: left;
+  animation: progress-grow 1.2s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+details summary {
+  transition: color 0.2s ease;
+}
+
+details summary:hover {
+  color: var(--acc);
+}
+
+details[open] summary {
+  color: var(--acc);
+}
+
+ol.border-l > li > span.absolute {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 10%, transparent), 0 0 18px color-mix(in srgb, var(--acc) 35%, transparent);
+  animation: timeline-pulse 2.8s ease-in-out infinite;
+}
+
 .skill-pill {
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -335,9 +447,40 @@ section {
   transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
+@keyframes hero-orb-drift {
+  0% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.55; }
+  100% { transform: translate3d(-80px, -90px, 0) scale(1.25); opacity: 0.95; }
+}
+
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes headline-shimmer {
+  0%, 18% { background-position: 100% 50%; }
+  55%, 100% { background-position: 0% 50%; }
+}
+
+@keyframes heading-line-in {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes timeline-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 10%, transparent), 0 0 12px color-mix(in srgb, var(--acc) 25%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--acc) 5%, transparent), 0 0 22px color-mix(in srgb, var(--acc) 45%, transparent); }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--acc) 38%, var(--line));
+    box-shadow: 0 18px 50px color-mix(in srgb, #000 18%, transparent);
   }
 
   .card:hover::before,
