@@ -1,65 +1,39 @@
-"use client";
-
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { useRef } from "react";
-import { links, profile } from "@/lib/data";
-import { CursorGlow } from "./CursorGlow";
-import { MagneticButton } from "./MagneticButton";
-import { PortraitCard } from "./PortraitCard";
-
-const reveal: Variants = {
-  hidden: { opacity: 0, y: 24, filter: "blur(10px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] as const } },
-};
-
-const sequence: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.12 } },
-};
+import Image from "next/image";
+import { links, person, profile } from "@/lib/data";
+import { Icon } from "../Icon";
 
 export function Hero() {
-  const heroRef = useRef<HTMLElement | null>(null);
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.section
-      ref={heroRef}
-      id="top"
-      aria-labelledby="hero-title"
-      className="hero-surface relative flex flex-col gap-8 overflow-hidden rounded-3xl px-1 py-8 sm:px-5 sm:py-12 lg:grid lg:min-h-[540px] lg:grid-cols-[1.05fr_.8fr] lg:items-center lg:gap-10 lg:px-10"
-      variants={sequence}
-      initial={reduceMotion ? false : "hidden"}
-      animate={reduceMotion ? false : "visible"}
-    >
-      <CursorGlow targetRef={heroRef} />
-      <motion.h1
-        id="hero-title"
-        variants={reveal}
-        className="hero-headline order-2 text-balance text-4xl font-semibold tracking-[-0.045em] sm:text-5xl lg:col-start-1 lg:row-start-1 lg:text-[3.55rem] lg:leading-[1.04]"
-      >
-        {profile.headline}
-      </motion.h1>
-      <motion.p
-        variants={reveal}
-        className="hero-subtitle order-3 max-w-xl text-base leading-7 text-mut sm:text-lg lg:col-start-1 lg:row-start-2"
-      >
-        {profile.summary}
-      </motion.p>
-      <motion.div
-        variants={reveal}
-        className="hero-actions order-4 flex flex-wrap items-center gap-2 lg:col-start-1 lg:row-start-3"
-      >
-        <MagneticButton href={links.resume} primary download>Download resume</MagneticButton>
-        <MagneticButton href={links.github}>GitHub</MagneticButton>
-        <MagneticButton href={links.linkedin}>LinkedIn</MagneticButton>
-        <MagneticButton href={`mailto:${links.email}`}>Email</MagneticButton>
-      </motion.div>
-      <motion.div
-        variants={reveal}
-        className="hero-portrait order-first mx-auto w-[min(74vw,300px)] sm:w-[min(64vw,360px)] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:w-full lg:max-w-[430px]"
-      >
-        <PortraitCard />
-      </motion.div>
-    </motion.section>
-  );
+  return <section id="home" className="intro">
+    <div className="bio">
+      <div className="status"><i/>Open to work <span>·</span> 45-day notice</div>
+      <h1>Yogeswar Reddy<br/>Kambagiri<span>.</span></h1>
+      <p className="role">Software &amp; AI Engineer</p>
+      <p className="summary"><strong>Software Engineer at Wipro</strong> <span>1+ years full-time</span></p>
+      <p className="targets">Seeking Python backend and AI engineering roles in Hyderabad, Bengaluru, Noida or remote.</p>
+      <div className="proof">
+        <span>Wipro · Global banking client</span>
+        <span>99%+ schema accuracy in production</span>
+        <span>40% less manual invoice review</span>
+        <a href={links.leetcode}>720+ LeetCode · 1750+ peak rating ↗</a>
+      </div>
+      <div className="actions">
+        <a className="btn primary" href={links.resume} download="Yogeswar_Reddy_Kambagiri.pdf"><Icon name="download" size={18}/>Resume</a>
+        <a className="btn" href="#projects">View projects ↓</a>
+        {(["github","linkedin"] as const).map((key,i) =>
+          <a key={key} className="social" aria-label={["GitHub","LinkedIn"][i]} href={links[key]} target="_blank" rel="noreferrer"><Icon name={key} size={21}/></a>)}
+      </div>
+    </div>
+    <figure>
+      <div className="portrait">
+        <Image src="/photo.webp" alt={person.name} width={420} height={420} priority/>
+        <svg className="rays" viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M10 40Q12 23 20 6M29 49Q45 31 62 22M38 67Q58 60 74 61" stroke="currentColor" fill="none" strokeWidth="6" strokeLinecap="round"/>
+        </svg>
+        <svg className="loop" viewBox="0 0 145 85" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.2" aria-hidden="true">
+          <path d="M5 70C55 84 91 27 62 27C30 27 63 113 137 9M108 15Q123 13 138 7L135 36"/>
+        </svg>
+      </div>
+      <figcaption><Icon name="pin" size={17}/>{profile.portraitLocation}</figcaption>
+    </figure>
+  </section>;
 }

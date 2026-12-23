@@ -14,23 +14,23 @@ export default function OpenGraphImage() {
       flexDirection: "column",
       justifyContent: "space-between",
       padding: "72px",
-      color: "#edf1f7",
-      background: "radial-gradient(circle at 82% 20%, #172d4e 0, #0d1118 38%, #07090d 76%)",
+      color: "#191918",
+      background: "#fcfbf8",
       fontFamily: "sans-serif",
     }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "14px", color: "#74a7ff", fontSize: 22 }}>
-        <div style={{ width: 12, height: 12, borderRadius: 12, background: "#4c8dff" }} />
+      <div style={{ display: "flex", alignItems: "center", gap: "14px", color: "#c44413", fontSize: 22 }}>
+        <div style={{ width: 12, height: 12, borderRadius: 12, background: "#ff622e" }} />
         PORTFOLIO / SOFTWARE + AI
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-3px" }}>{person.name}</div>
-        <div style={{ color: "#aab6c9", fontSize: 34 }}>{person.jobTitle}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: 16, color: "#74a7ff", fontSize: 24 }}>
+        <div style={{ color: "#575954", fontSize: 34 }}>{person.jobTitle}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: 16, color: "#c44413", fontSize: 24 }}>
           Python backends · Evaluated LLM systems
         </div>
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", color: "#929db0", fontSize: 20 }}>
-        <span>Reliable systems, made observable.</span>
+      <div style={{ display: "flex", justifyContent: "space-between", color: "#575954", fontSize: 20 }}>
+        <span>Software Engineer at Wipro · Hyderabad</span>
         <span>yogeswar-reddy01</span>
       </div>
     </div>,

@@ -1,63 +1,21 @@
 "use client";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "./Icon";
 import { usePathname } from "next/navigation";
 import { isSample, links, person, projects, sections, traces } from "@/lib/data";
-
-export function CountUp({ value }: { value: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reduceMotion = useReducedMotion();
-  const match = value.match(/^([^0-9]*)(\d+(?:\.\d+)?)(.*)$/);
-  const target = match ? Number(match[2]) : 0;
-  const count = useMotionValue(target);
-  const output = useTransform(count, (current) => `${match?.[1] ?? ""}${Math.round(current)}${match?.[3] ?? ""}`);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduceMotion) {
-      count.set(target);
-      return;
-    }
-    count.set(0);
-    const controls = animate(count, target, { duration: 1.1, ease: "easeOut" });
-    return () => controls.stop();
-  }, [count, inView, reduceMotion, target]);
-
-  return <motion.span ref={ref} className="inline-block whitespace-nowrap" style={{ width: `${value.length}ch` }}>{output}</motion.span>;
-}
-
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={reduceMotion ? undefined : { y: -5 }}
-      whileTap={reduceMotion ? undefined : { scale: 0.995 }}
-      className={`card ${className}`}
-      onPointerMove={(e) => {
-      if (reduceMotion || e.pointerType === "touch" || !window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-      e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
-    }}>{children}</motion.div>
-  );
-}
 
 export function CopyEmail() {
   const [msg, setMsg] = useState("Copy email");
   return (
     <button className="btn" aria-live="polite" onClick={() =>
-      navigator.clipboard.writeText(links.email).then(() => setMsg("Email copied"), () => setMsg(links.email))}>{msg}</button>
+      navigator.clipboard ? navigator.clipboard.writeText(links.email).then(() => setMsg("Email copied"), () => setMsg(links.email)) : setMsg(links.email)}>{msg}</button>
   );
 }
 
 const toggleTheme = () => {
-  const light = document.documentElement.classList.toggle("light");
-  try { localStorage.theme = light ? "light" : "dark"; } catch {}
+  const light = document.documentElement.classList.toggle("dark");
+  try { localStorage.theme = light ? "dark" : "light"; } catch {}
 };
 
 type CommandGroup = "Navigate" | "Links" | "Actions";
@@ -84,26 +42,35 @@ export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [active, setActive] = useState("");
+  const [menu,setMenu] = useState(false);
+  const [active, setActive] = useState(pathname === "/" ? "home" : "projects");
   const [activeCommand, setActiveCommand] = useState(0);
   const [shortcut, setShortcut] = useState("Ctrl K");
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   useEffect(() => {
     setShortcut(/Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘K" : "Ctrl K");
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); setQ(""); setActiveCommand(0); }
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        if (document.querySelector(".expanded")) document.querySelector<HTMLButtonElement>(".menu")?.focus();
+        setMenu(false);
+      }
     };
     const show = () => { setOpen(true); setQ(""); setActiveCommand(0); };
-    const io = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && setActive(x.target.id)), { rootMargin: "-40% 0px -55%" });
-    sections.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    const track = () => {
+      if (pathname !== "/") return;
+      const visible = sections.filter(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= 135);
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(bottom ? "contact" : visible.at(-1) ?? "home");
+    };
+    track();
+    window.addEventListener("scroll", track, {passive:true});
     window.addEventListener("keydown", key);
     window.addEventListener("palette", show);
-    return () => { io.disconnect(); window.removeEventListener("keydown", key); window.removeEventListener("palette", show); };
-  }, []);
+    return () => { window.removeEventListener("scroll",track); window.removeEventListener("keydown", key); window.removeEventListener("palette", show); };
+  }, [pathname]);
 
   const go = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
   const commands = useMemo<Command[]>(() => [
@@ -121,7 +88,7 @@ export function Nav() {
     { name: "Open LinkedIn", group: "Links", run: () => go(links.linkedin) },
     { name: "Open LeetCode", group: "Links", run: () => go(links.leetcode) },
     { name: "Download resume", group: "Links", run: () => { const a = document.createElement("a"); a.href = links.resume; a.download = "Yogeswar_Resume.pdf"; a.click(); } },
-    { name: "Copy email", group: "Actions", run: () => { navigator.clipboard.writeText(links.email).catch(() => { location.href = `mailto:${links.email}`; }); } },
+    { name: "Copy email", group: "Actions", run: () => { navigator.clipboard?.writeText(links.email).catch(() => { location.href = `mailto:${links.email}`; }); } },
     { name: "Toggle light or dark mode", group: "Actions", run: toggleTheme },
   ], [pathname]);
   const found = useMemo(() => commands
@@ -153,23 +120,14 @@ export function Nav() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-5xl items-center gap-5 px-5 py-3 text-sm">
-          <a href={pathname === "/" ? "#top" : "/#top"} className="font-semibold">Yogeswar</a>
-          <div className="ml-auto hidden gap-5 capitalize md:flex">
-            {sections.map((s) => <a key={s} href={pathname === "/" ? `#${s}` : `/#${s}`} aria-current={active === s ? "location" : undefined} className={`nav-link ${active === s ? "text-fg" : "text-mut"}`}>
-              {s}
-              {active === s && (reduceMotion
-                ? <span className="nav-active-line" />
-                : <motion.span layoutId="nav-active-line" className="nav-active-line" transition={{ type: "spring", stiffness: 360, damping: 32 }} />)}
-            </a>)}
+        <nav className="wrap bar" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) setMenu(false)}}>
+          <a aria-label="YK. Yogeswar Kambagiri home" href="/#home" className="brand" onClick={()=>setMenu(false)}>YK<span>.</span></a>
+          <a className="btn primary resume" href={links.resume} download="Yogeswar_Reddy_Kambagiri.pdf">Resume <Icon name="download" size={17}/></a>
+          <button className="menu" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}><Icon name={menu?"close":"menu"}/></button>
+          <div className={menu ? "navigation expanded" : "navigation"} id="navigation">
+            {sections.map(s=><a key={s} href={pathname === "/" ? "#"+s : "/#"+s} aria-current={active===s ? "location" : undefined} onClick={()=>setMenu(false)}>{s}</a>)}
           </div>
-          <button className="search-trigger btn ml-auto md:ml-0" aria-label={`Search pages and actions (${shortcut})`} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setOpen(true); setQ(""); setActiveCommand(0); }}>
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4"><circle cx="8.5" cy="8.5" r="5.25" stroke="currentColor" strokeWidth="1.5" /><path d="m12.5 12.5 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-mut sm:inline">{shortcut}</kbd>
-          </button>
         </nav>
-        <motion.div className="h-px origin-left bg-acc" style={{ scaleX: reduceMotion ? scrollYProgress : smoothProgress }} />
       </header>
       <AnimatePresence>
         {open && (
@@ -216,7 +174,10 @@ export function Trace() {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
-  const reduceMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduceMotion = mounted && prefersReducedMotion;
   const traceRef = useRef<HTMLDivElement>(null);
   const inView = useInView(traceRef, { amount: 0.3 });
   const t = traces[kind];
@@ -251,8 +212,8 @@ export function Trace() {
   };
 
   return (
-    <div ref={traceRef}><Card>
-      {isSample && <p className="mb-3 font-mono text-xs text-acc">[Sample Trace — Replace with live /query JSON]</p>}
+    <div ref={traceRef} className="card">
+      {isSample && <p className="mb-3 font-mono text-xs text-acc">Example query walkthrough</p>}
       <div className="relative z-10 flex flex-wrap gap-2">
         {(Object.keys(traces) as (keyof typeof traces)[]).map((k) => (
           <button key={k} aria-pressed={k === kind} className={`btn ${k === kind ? "!border-acc" : ""}`} onClick={() => { setKind(k); setStep(0); setPlaying(false); }}>{k}</button>
@@ -264,23 +225,14 @@ export function Trace() {
           <li key={name}><button onClick={() => setStep(i)} aria-current={i === step} className={`w-full border-t-2 pt-2 text-left text-sm ${i <= step ? "border-acc" : "border-line text-mut"}`}>{name}</button></li>
         ))}
       </ol>
-      <motion.p key={kind + step} initial={reduceMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.2 }} aria-live="polite" className="my-4 min-h-12 font-mono text-sm text-mut">{t.steps[step][1]}</motion.p>
-      <div className="my-5 border-t border-line pt-4">
-        <p className="mb-3 text-xs text-mut">Latency per step <span className="font-mono">(not recorded in this sample)</span></p>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Latency by trace step; duration data is unavailable">
-          {t.steps.map(([name]) => <li key={name}>
-            <p className="mb-1 truncate font-mono text-[10px] text-mut">{name}</p>
-            <div className="h-1 overflow-hidden rounded bg-line" role="img" aria-label={`${name}: latency not recorded`} />
-          </li>)}
-        </ol>
-      </div>
+      <motion.p key={kind + step} initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.2 }} aria-live="polite" className="my-4 min-h-12 font-mono text-sm text-mut">{t.steps[step][1]}</motion.p>
       <div className="relative z-10 flex flex-wrap items-center gap-2">
         <button className="btn" aria-pressed={playing} disabled={reduceMotion === true} onClick={() => setPlaying((current) => !current)}>{reduceMotion ? "Playback off (reduced motion)" : playing ? "Pause playback" : "Play trace"}</button>
         <button className="btn" onClick={() => { setPlaying(false); setStep((current) => (current + 1) % t.steps.length); }}>Next step</button>
         <button className="btn" onClick={copyTrace}>Copy raw JSON</button>
         <span className="text-xs text-mut" aria-live="polite">{copyMessage}</span>
       </div>
-    </Card></div>
+    </div>
   );
 }
 

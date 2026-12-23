@@ -9,17 +9,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${person.name} | ${person.jobTitle}`, template: `%s` },
-  description: "Python/FastAPI backends and evaluated LLM/RAG workflows.",
+  description: "Yogeswar Reddy Kambagiri, Software Engineer at Wipro in Hyderabad. Explore Python backends, document AI projects, evaluation results and my résumé.",
   applicationName: "Yogeswar Reddy Kambagiri — Portfolio",
   openGraph: {
     title: `${person.name} | ${person.jobTitle}`,
-    description: "Python/FastAPI backends and evaluated LLM/RAG workflows.",
+    description: "Yogeswar Reddy Kambagiri, Software Engineer at Wipro in Hyderabad. Explore Python backends, document AI projects, evaluation results and my résumé.",
     type: "website",
+    url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
     title: `${person.name} | ${person.jobTitle}`,
-    description: "Python/FastAPI backends and evaluated LLM/RAG workflows.",
+    description: "Yogeswar Reddy Kambagiri, Software Engineer at Wipro in Hyderabad. Explore Python backends, document AI projects, evaluation results and my résumé.",
   },
 };
 
@@ -35,7 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.theme==="light")document.documentElement.classList.add("light")}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.theme==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema).replace(/</g, "\\u003c") }} />
       </head>
       <body className="font-sans antialiased">
